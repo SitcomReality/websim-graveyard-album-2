@@ -5,7 +5,6 @@
   padding: 2rem;
   position: relative;
   z-index: 10;
-  overflow-x: visible; /* allow overflow for rows if needed, but shouldn't happen now */
 }
 
 .tombstone-row {
@@ -13,39 +12,58 @@
   flex-wrap: nowrap;
   gap: 1.5rem;
   position: relative;
-  align-items: flex-end; /* Align tombstones to bottom of row */
-  justify-content: center; /* CENTER the row as a flex container */
-  /* The row's left offset gets computed by JS for staggered rows */
 }
 
+/* Creates the grid pattern */
 .tombstone-wrapper {
   position: relative;
-  flex-grow: 0;
-  flex-shrink: 0;
+  flex: 1;
+  min-width: 0; /* Prevent flex items from overflowing */
   display: flex;
-  align-items: flex-end;
-  height: 100%;
+  align-items: flex-end; /* Align tombstones to bottom of wrapper */
 }
 
+/* Handle responsive behavior */
 @media (max-width: 1200px) {
-  .tombstone-row { gap: 1.2rem; }
+  .tombstone-row {
+    gap: 1.2rem;
+  }
 }
 
 @media (max-width: 900px) {
-  .tombstone-row { gap: 1rem; }
+  .tombstone-row {
+    gap: 1rem;
+  }
 }
 
 @media (max-width: 768px) {
-  .tombstone-row { gap: 0.8rem; }
+  .tombstone-row {
+    gap: 0.8rem;
+  }
 }
 
 @media (max-width: 600px) {
-  .tombstone-row { gap: 0.6rem; }
-  .track-title { font-size: 1.2rem; }
-  .tombstone-btn { padding: 0.3rem 0.6rem; font-size: 0.7rem; }
+  .tombstone-row {
+    gap: 0.6rem;
+  }
+  
+  .track-title {
+    font-size: 1.2rem;
+  }
+  
+  .tombstone-btn {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.7rem;
+  }
 }
 
 @media (max-width: 480px) {
-  .tombstones { gap: 2rem; }
-  .tombstone-row { gap: 2rem;}
+  .tombstones {
+    gap: 2rem;
+  }
+  
+  .tombstone-row {
+    flex-direction: column;
+    gap: 2rem;
+  }
 }
