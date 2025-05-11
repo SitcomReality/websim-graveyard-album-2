@@ -1,0 +1,107 @@
+:root {
+  --sky-color: #6b88fe;
+  --ground-color: #3a623b;
+  --ground-darker: #2a4a2b;
+  --tombstone-color: #b9b9b9;
+  --tombstone-shadow: #8a8a8a;
+  --text-color: #333;
+  --text-shadow: rgba(0, 0, 0, 0.5);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Georgia', serif;
+  background-color: #000;
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+header {
+  text-align: center;
+  padding: 2rem 1rem;
+  background-color: #111;
+  border-bottom: 1px solid #333;
+}
+
+header h1 {
+  font-size: 3rem;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+header h2 {
+  font-size: 1.5rem;
+  font-weight: normal;
+  opacity: 0.8;
+}
+
+.controls {
+  margin-top: 1rem;
+}
+
+.controls button {
+  background: #333;
+  color: white;
+  border: 1px solid #555;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.controls button:hover {
+  background: #444;
+}
+
+main.graveyard {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.sky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30vh;
+  background: var(--sky-color);
+  z-index: 0;
+}
+
+.horizon {
+  position: absolute;
+  top: 30vh;
+  left: 0;
+  right: 0;
+  height: 5vh;
+  background: linear-gradient(to bottom, var(--sky-color), var(--ground-color));
+  z-index: 1;
+}
+
+.ground {
+  position: absolute;
+  top: 35vh;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to bottom, var(--ground-color), var(--ground-darker));
+  z-index: 2;
+  perspective: 1000px;
+}
+
+footer {
+  text-align: center;
+  padding: 1rem;
+  background-color: #111;
+  border-top: 1px solid #333;
+}
+

@@ -1,0 +1,90 @@
+.tombstones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+  padding: 2rem;
+  position: relative;
+  z-index: 10;
+}
+
+/* Creates the staggered grid pattern */
+.tombstone-wrapper {
+  position: relative;
+  padding-bottom: 2rem; /* Space for overlapping effect */
+}
+
+/* Apply offset to even rows */
+.tombstone-row:nth-child(even) {
+  padding-left: 50%;
+  margin-left: -125px; /* Half of the minmax first value */
+}
+
+/* Handle responsive behavior */
+@media (max-width: 1200px) {
+  .tombstones {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+  
+  .tombstone-row:nth-child(even) {
+    margin-left: -110px;
+  }
+}
+
+@media (max-width: 900px) {
+  .tombstones {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  }
+  
+  .tombstone-row:nth-child(even) {
+    margin-left: -100px;
+  }
+}
+
+@media (max-width: 768px) {
+  .tombstones {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+  
+  .tombstone-row:nth-child(even) {
+    margin-left: -90px;
+  }
+}
+
+@media (max-width: 600px) {
+  .tombstones {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem;
+  }
+  
+  .tombstone-row:nth-child(even) {
+    margin-left: -80px;
+  }
+  
+  .track-title {
+    font-size: 1.2rem;
+  }
+  
+  .tombstone-btn {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .tombstones {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  
+  /* Remove staggered effect for single column */
+  .tombstone-row:nth-child(even) {
+    padding-left: 0;
+    margin-left: 0;
+  }
+  
+  .tombstone-wrapper {
+    padding-bottom: 0;
+  }
+}
+

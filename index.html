@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graveyard Album</title>
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/tombstone.css">
+  <link rel="stylesheet" href="styles/weather.css">
+  <link rel="stylesheet" href="styles/layout.css">
+</head>
+<body>
+  <header>
+    <h1>Eternal Rest</h1>
+    <h2>Album by The Restless Souls</h2>
+    <div class="controls">
+      <button id="toggle-weather">Toggle Rain</button>
+      <!-- Placeholder for future day/night toggle -->
+    </div>
+  </header>
+
+  <main class="graveyard">
+    <div class="sky"></div>
+    <div class="horizon"></div>
+    <div class="ground">
+      <div class="tombstones" id="tombstones-container">
+        <!-- Tombstones will be generated via JavaScript -->
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2023 The Restless Souls | All rights reserved</p>
+  </footer>
+
+  <script src="scripts/tracks.js"></script>
+  <script src="scripts/particles.js"></script>
+  <script src="scripts/weather.js"></script>
+  <script src="scripts/main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
