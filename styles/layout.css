@@ -5,85 +5,47 @@
   padding: 2rem;
   position: relative;
   z-index: 10;
-  /* Ensure that overflowing tombstones due to staggering don't cause scrollbars */
-  overflow-x: hidden; 
+  overflow-x: visible; /* allow overflow for rows if needed, but shouldn't happen now */
 }
 
 .tombstone-row {
   display: flex;
-  flex-wrap: nowrap; /* Ensures tombstones stay in a single line, overflowing if necessary */
+  flex-wrap: nowrap;
   gap: 1.5rem;
   position: relative;
-  /* align-items: flex-end; /* Align wrappers to bottom if they have different heights, though tombstones inside are fixed height */
+  align-items: flex-end; /* Align tombstones to bottom of row */
+  justify-content: center; /* CENTER the row as a flex container */
+  /* The row's left offset gets computed by JS for staggered rows */
 }
 
 .tombstone-wrapper {
   position: relative;
-  /* flex: 1; Removed: width is now controlled by JS */
-  flex-grow: 0; /* Do not grow */
-  flex-shrink: 0; /* Do not shrink */
-  /* flex-basis will be set by JS */
-  /* min-width: 0; /* Still good practice for flex items, but less critical with explicit width/basis */
+  flex-grow: 0;
+  flex-shrink: 0;
   display: flex;
-  align-items: flex-end; /* Align tombstones to bottom of wrapper */
+  align-items: flex-end;
+  height: 100%;
 }
 
-/* Removed: .tombstone-row:nth-child(even) styling for staggering, now handled by JS */
-/* .tombstone-row:nth-child(even) {
-  margin-left: 50%;
-  transform: translateX(-50%);
-} */
-
-/* Handle responsive behavior */
 @media (max-width: 1200px) {
-  .tombstone-row {
-    gap: 1.2rem;
-  }
+  .tombstone-row { gap: 1.2rem; }
 }
 
 @media (max-width: 900px) {
-  .tombstone-row {
-    gap: 1rem;
-  }
+  .tombstone-row { gap: 1rem; }
 }
 
 @media (max-width: 768px) {
-  .tombstone-row {
-    gap: 0.8rem;
-  }
+  .tombstone-row { gap: 0.8rem; }
 }
 
 @media (max-width: 600px) {
-  .tombstone-row {
-    gap: 0.6rem;
-  }
-  
-  .track-title {
-    font-size: 1.2rem;
-  }
-  
-  .tombstone-btn {
-    padding: 0.3rem 0.6rem;
-    font-size: 0.7rem;
-  }
+  .tombstone-row { gap: 0.6rem; }
+  .track-title { font-size: 1.2rem; }
+  .tombstone-btn { padding: 0.3rem 0.6rem; font-size: 0.7rem; }
 }
 
 @media (max-width: 480px) {
-  .tombstones {
-    gap: 2rem;
-  }
-  
-  .tombstone-row {
-    /* For single column, flex-direction: column is not needed if JS ensures only 1 item.
-       If items are still in a row, this would stack them.
-       The JS logic calculateTombstonesPerRow returns 1, so each row effectively has one item.
-       Thus, flex-direction: column is not needed here for the row itself. */
-    gap: 2rem; /* This will be the vertical gap between rows if each row has 1 tombstone */
-  }
-  
-  /* Removed: .tombstone-row:nth-child(even) reset for single column, as JS handles offset logic */
-  /* .tombstone-row:nth-child(even) {
-    margin-left: 0;
-    transform: none;
-  } */
+  .tombstones { gap: 2rem; }
+  .tombstone-row { gap: 2rem;}
 }

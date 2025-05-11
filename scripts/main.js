@@ -12,8 +12,27 @@ class GraveyardAlbum {
   }
 
   init() {
-    this.renderTombstones(); 
+    this.renderTombstones();
     window.addEventListener('resize', () => this.adjustLayout());
+  }
+
+  smartTombstoneLayout() {
+    const container = document.getElementById('tombstones-container');
+    const width = container ? container.offsetWidth : window.innerWidth;
+
+    if (width < 480) {
+      return { perRow: 1, offset: false };
+    }
+    if (width < 768) {
+      return { perRow: 2, offset: false };
+    }
+    if (width < 1024) {
+      return { perRow: 3, offset: true };
+    }
+    if (width < 1440) {
+      return { perRow: 4, offset: true };
+    }
+    return { perRow: 5, offset: true };
   }
 
   updateTombstoneDimensions(tombstonesPerRowMax) {
@@ -26,100 +45,86 @@ class GraveyardAlbum {
     const tempRow = document.createElement('div');
     tempRow.className = 'tombstone-row';
     tempRow.style.visibility = 'hidden';
-    tempRow.style.position = 'absolute'; 
+    tempRow.style.position = 'absolute';
     container.appendChild(tempRow);
     const gapStyle = window.getComputedStyle(tempRow).gap;
     container.removeChild(tempRow);
 
     if (gapStyle && gapStyle !== 'normal' && !gapStyle.startsWith('0')) {
-        if (gapStyle.endsWith('px')) {
-            gapValue = parseFloat(gapStyle);
-        } else if (gapStyle.endsWith('rem')) {
-            gapValue = parseFloat(gapStyle) * parseFloat(getComputedStyle(document.documentElement).fontSize);
-        } else {
-            console.warn("Could not parse gap style:", gapStyle, "Falling back to 0px for calculations.");
-            gapValue = 0;
-        }
+      if (gapStyle.endsWith('px')) {
+        gapValue = parseFloat(gapStyle);
+      } else if (gapStyle.endsWith('rem')) {
+        gapValue = parseFloat(gapStyle) * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      }
     }
     this.currentGap = gapValue;
 
-    const totalGapWidth = (tombstonesPerRowMax > 1) ? (tombstonesPerRowMax - 1) * this.currentGap : 0;
-    let availableWidthForTombstones = containerWidth - totalGapWidth;
-    
-    if (availableWidthForTombstones < 0) availableWidthForTombstones = 0;
+    this.currentTombstoneBaseWidth = 150;
+  }
 
-    this.currentTombstoneBaseWidth = tombstonesPerRowMax > 0 ? availableWidthForTombstones / tombstonesPerRowMax : containerWidth;
-
-    if (this.currentTombstoneBaseWidth < 0) { 
-        this.currentTombstoneBaseWidth = tombstonesPerRowMax === 1 ? containerWidth : 10; 
+  getTombstonesThatFit(rowIndex, columns, containerWidth, gapValue) {
+    let offset = 0;
+    if (rowIndex % 2 !== 0 && columns > 1) {
+      offset = 0.5 * this.getIdealTombstoneWidth(columns, containerWidth, gapValue) + 0.5 * gapValue;
     }
+    let fit = columns;
+    while (fit > 0) {
+      const totalGaps = fit - 1;
+      const tombstoneWidth = this.getIdealTombstoneWidth(columns, containerWidth, gapValue);
+      const widthNeeded = offset + (fit * tombstoneWidth) + (totalGaps * gapValue);
+      if (widthNeeded <= containerWidth + 1) {
+        return { count: fit, offset };
+      }
+      fit--;
+      if (fit === 1) offset = 0;
+    }
+    return { count: 1, offset: 0 };
+  }
+
+  getIdealTombstoneWidth(columns, containerWidth, gapValue) {
+    const totalGaps = columns - 1;
+    return (containerWidth - totalGaps * gapValue) / columns;
   }
 
   renderTombstones() {
     const container = document.getElementById('tombstones-container');
-    if (!container) return;
-    container.innerHTML = ''; 
-    const containerWidth = container.offsetWidth;
+    container.innerHTML = '';
 
-    const maxTombstonesFullRow = this.calculateTombstonesPerRow();
-    this.updateTombstoneDimensions(maxTombstonesFullRow); 
+    const { perRow, offset } = this.smartTombstoneLayout();
+    this.updateTombstoneDimensions(perRow);
 
-    let tracksRenderedCount = 0;
+    let i = 0;
     let rowIndex = 0;
+    const tracksLen = this.tracks.length;
+    const containerWidth = container.offsetWidth;
+    const gapValue = this.currentGap;
 
-    while (tracksRenderedCount < this.tracks.length) {
+    while (i < tracksLen) {
+      const { count, offset: rowOffset } = this.getTombstonesThatFit(
+        rowIndex,
+        perRow,
+        containerWidth,
+        gapValue
+      );
+
       const rowElement = document.createElement('div');
       rowElement.className = 'tombstone-row';
-
-      let tombstonesForThisRow = maxTombstonesFullRow;
-      let rowSpecificOffset = 0;
-      const isStaggeredRow = rowIndex % 2 !== 0 && maxTombstonesFullRow > 1;
-
-      if (isStaggeredRow) {
-        const staggerOffsetVal = (this.currentTombstoneBaseWidth / 2) + (this.currentGap / 2);
-        // Calculate width needed if we place maxTombstonesFullRow with stagger
-        const widthWithStagger = (maxTombstonesFullRow * this.currentTombstoneBaseWidth) + 
-                                 ((maxTombstonesFullRow > 1 ? maxTombstonesFullRow - 1 : 0) * this.currentGap) + 
-                                 staggerOffsetVal;
-        
-        // Use a small tolerance (e.g., 1px) for floating point comparisons
-        if (widthWithStagger > containerWidth + 1 && maxTombstonesFullRow > 1) {
-            tombstonesForThisRow = maxTombstonesFullRow - 1;
-        }
-        // tombstonesForThisRow will be at least 1 if maxTombstonesFullRow was > 1
-        
-        rowSpecificOffset = staggerOffsetVal;
-      }
-      
-      // Ensure tombstonesForThisRow is at least 1 if there are tracks and screen allows for at least 1
-      if (tombstonesForThisRow < 1 && maxTombstonesFullRow >= 1) {
-        tombstonesForThisRow = 1;
-        rowSpecificOffset = 0; // If forced to 1, remove stagger if it caused issues
+      rowElement.style.justifyContent = 'center';
+      if (rowOffset && count > 0) {
+        rowElement.style.paddingLeft = `${rowOffset}px`;
+      } else {
+        rowElement.style.paddingLeft = '';
       }
 
+      const tombstoneWidth = this.getIdealTombstoneWidth(perRow, containerWidth, gapValue);
 
-      const tracksForThisRowSlice = this.tracks.slice(tracksRenderedCount, tracksRenderedCount + tombstonesForThisRow);
-      if (tracksForThisRowSlice.length === 0) break; 
-
-      const actualNumTombstonesInRow = tracksForThisRowSlice.length;
-
-      const contentWidth = (actualNumTombstonesInRow * this.currentTombstoneBaseWidth) + 
-                           ((actualNumTombstonesInRow > 1 ? actualNumTombstonesInRow - 1 : 0) * this.currentGap);
-
-      let totalCenteringPadding = containerWidth - contentWidth - rowSpecificOffset;
-      if (totalCenteringPadding < 0) totalCenteringPadding = 0;
-
-      const paddingLeft = rowSpecificOffset + (totalCenteringPadding / 2);
-      const paddingRight = totalCenteringPadding / 2;
-
-      rowElement.style.paddingLeft = `${Math.max(0, paddingLeft)}px`;
-      rowElement.style.paddingRight = `${Math.max(0, paddingRight)}px`;
-
-      tracksForThisRowSlice.forEach(track => {
+      for (let j = 0; j < count && i < tracksLen; j++, i++) {
+        const track = this.tracks[i];
         const wrapper = document.createElement('div');
         wrapper.className = 'tombstone-wrapper';
-        wrapper.style.width = `${this.currentTombstoneBaseWidth}px`;
-        wrapper.style.flexBasis = `${this.currentTombstoneBaseWidth}px`;
+        wrapper.style.width = `${tombstoneWidth}px`;
+        wrapper.style.flexBasis = `${tombstoneWidth}px`;
+        wrapper.style.minWidth = '0';
 
         const tombstone = document.createElement('div');
         tombstone.className = 'tombstone';
@@ -130,9 +135,7 @@ class GraveyardAlbum {
             <div class="track-number">${track.id}</div>
             <h3 class="track-title">${track.title}</h3>
           </div>
-          <div class="tombstone-body">
-            <!-- Space for future content like duration -->
-          </div>
+          <div class="tombstone-body"></div>
           <div class="tombstone-footer">
             <button class="tombstone-btn btn-listen">Listen</button>
             <button class="tombstone-btn btn-lyrics">Lyrics</button>
@@ -143,25 +146,12 @@ class GraveyardAlbum {
 
         wrapper.appendChild(tombstone);
         rowElement.appendChild(wrapper);
-      });
-
+      }
       container.appendChild(rowElement);
-      tracksRenderedCount += actualNumTombstonesInRow;
       rowIndex++;
     }
 
     this.setupTombstoneInteractions();
-  }
-
-  calculateTombstonesPerRow() {
-    const container = document.getElementById('tombstones-container');
-    const width = container ? container.offsetWidth : window.innerWidth;
-
-    if (width < 480) return 1;
-    if (width < 768) return 2;
-    if (width < 1024) return 3;
-    if (width < 1440) return 4;
-    return 5;
   }
 
   adjustLayout() {
