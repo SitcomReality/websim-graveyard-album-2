@@ -19,6 +19,7 @@ class GraveyardAlbum {
 
   renderTombstones() {
     const container = document.getElementById('tombstones-container');
+    container.innerHTML = ''; // Clear existing tombstones
     
     // Calculate how many tombstones to show per row based on viewport width
     const tombstonesPerRow = this.calculateTombstonesPerRow();
@@ -49,7 +50,7 @@ class GraveyardAlbum {
             <h3 class="track-title">${track.title}</h3>
           </div>
           <div class="tombstone-body">
-            <!-- Future content like duration, etc. -->
+            <!-- Space for future content like duration -->
           </div>
           <div class="tombstone-footer">
             <button class="tombstone-btn btn-listen">Listen</button>
@@ -86,9 +87,10 @@ class GraveyardAlbum {
     
     // If the layout needs to change significantly (like from multi-column to single)
     // we might need to re-render the entire grid
-    if ((tombstonesPerRow === 1 && container.querySelector('.tombstone-row')) ||
-        (tombstonesPerRow > 1 && !container.querySelector('.tombstone-row'))) {
-      container.innerHTML = '';
+    const currentRowsHaveMultiple = container.querySelector('.tombstone-row')?.children.length > 1;
+    
+    if ((tombstonesPerRow === 1 && currentRowsHaveMultiple) ||
+        (tombstonesPerRow > 1 && !currentRowsHaveMultiple)) {
       this.renderTombstones();
     }
   }
@@ -131,4 +133,3 @@ class GraveyardAlbum {
     });
   }
 }
-

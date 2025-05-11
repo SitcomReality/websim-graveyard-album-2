@@ -1,15 +1,18 @@
 .tombstone {
   background: linear-gradient(to bottom, var(--tombstone-color), var(--tombstone-shadow));
-  border-radius: 5px 5px 0 0;
+  border-radius: 15px 15px 0 0;
   padding: 1.5rem 1rem 1rem;
   height: 100%;
+  min-height: 280px;
   display: flex;
   flex-direction: column;
   position: relative;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-  transform: perspective(800px) rotateX(5deg);
-  transform-origin: center bottom;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  transform: perspective(800px) rotateX(-5deg);
+  transform-origin: center top;
   z-index: 10;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border-bottom: 4px solid var(--ground-darker);
 }
 
 .tombstone::before {
@@ -18,23 +21,53 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 20px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2), transparent);
-  border-radius: 5px 5px 0 0;
+  height: 30px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.15), transparent);
+  border-radius: 15px 15px 0 0;
+}
+
+.tombstone::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 10%;
+  right: 10%;
+  height: 10px;
+  background: var(--ground-darker);
+  filter: blur(4px);
+  border-radius: 50%;
+  z-index: -1;
+}
+
+.tombstone:hover {
+  transform: perspective(800px) rotateX(-5deg) translateY(-5px);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
 }
 
 .tombstone-header {
   text-align: center;
-  border-bottom: 2px solid #777;
-  padding-bottom: 0.5rem;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.2);
+  padding-bottom: 0.8rem;
   margin-bottom: 1rem;
+  position: relative;
+}
+
+.tombstone-header::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 15%;
+  right: 15%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.3);
 }
 
 .track-number {
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   color: var(--text-color);
   opacity: 0.7;
   font-weight: bold;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .track-title {
@@ -42,7 +75,7 @@
   color: var(--text-color);
   margin: 0.5rem 0;
   font-weight: bold;
-  text-shadow: 1px 1px 1px var(--text-shadow);
+  text-shadow: 1px 1px 2px var(--text-shadow);
 }
 
 .tombstone-body {
@@ -50,6 +83,23 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  background: rgba(0, 0, 0, 0.05);
+  margin: 0 -1rem;
+  padding: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.tombstone-body::before {
+  content: 'R.I.P.';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 3rem;
+  opacity: 0.08;
+  font-family: 'Georgia', serif;
+  font-style: italic;
 }
 
 .tombstone-footer {
@@ -64,42 +114,45 @@
   background: #444;
   color: white;
   border: none;
-  padding: 0.4rem 0.8rem;
-  border-radius: 3px;
+  padding: 0.5rem 1rem;
+  border-radius: 5px;
   cursor: pointer;
   font-size: 0.8rem;
   transition: all 0.2s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  font-weight: bold;
+  letter-spacing: 0.5px;
 }
 
 .tombstone-btn:hover {
   background: #555;
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
 }
 
 /* Button specific colors */
 .btn-listen {
-  background: #2c5e2e;
+  background: linear-gradient(to bottom, #3a7c3c, #2c5e2e);
 }
 .btn-lyrics {
-  background: #4a4a8c;
+  background: linear-gradient(to bottom, #5a5ab0, #4a4a8c);
 }
 .btn-share {
-  background: #8c4a4a;
+  background: linear-gradient(to bottom, #b05a5a, #8c4a4a);
 }
 .btn-download {
-  background: #8c8c4a;
+  background: linear-gradient(to bottom, #b0b05a, #8c8c4a);
 }
 
 .btn-listen:hover {
-  background: #367d38;
+  background: linear-gradient(to bottom, #449944, #367d38);
 }
 .btn-lyrics:hover {
-  background: #5e5eb3;
+  background: linear-gradient(to bottom, #7070d0, #5e5eb3);
 }
 .btn-share:hover {
-  background: #b35e5e;
+  background: linear-gradient(to bottom, #d07070, #b35e5e);
 }
 .btn-download:hover {
-  background: #b3b35e;
+  background: linear-gradient(to bottom, #d0d070, #b3b35e);
 }
-
