@@ -7,43 +7,86 @@ class GraveyardAlbum {
   constructor() {
     this.tracks = tracks;
     this.weatherSystem = new WeatherSystem();
+    this.currentTombstoneBaseWidth = 0;
+    this.currentGap = 0;
   }
 
   init() {
-    this.renderTombstones();
-    
-    // Calculate and set dynamic styles based on viewport
-    this.adjustLayout();
+    this.renderTombstones(); 
     window.addEventListener('resize', () => this.adjustLayout());
+  }
+
+  updateTombstoneDimensions(tombstonesPerRowMax) {
+    const container = document.getElementById('tombstones-container');
+    if (!container) return;
+
+    const containerWidth = container.offsetWidth;
+
+    let gapValue = 0;
+    const tempRow = document.createElement('div');
+    tempRow.className = 'tombstone-row';
+    tempRow.style.visibility = 'hidden';
+    tempRow.style.position = 'absolute'; 
+    container.appendChild(tempRow);
+    const gapStyle = window.getComputedStyle(tempRow).gap;
+    container.removeChild(tempRow);
+
+    if (gapStyle && gapStyle !== 'normal' && !gapStyle.startsWith('0')) {
+        if (gapStyle.endsWith('px')) {
+            gapValue = parseFloat(gapStyle);
+        } else if (gapStyle.endsWith('rem')) {
+            gapValue = parseFloat(gapStyle) * parseFloat(getComputedStyle(document.documentElement).fontSize);
+        } else {
+            console.warn("Could not parse gap style:", gapStyle, "Falling back to 0px for calculations.");
+            gapValue = 0;
+        }
+    }
+    this.currentGap = gapValue;
+
+    const totalGapWidth = (tombstonesPerRowMax > 1) ? (tombstonesPerRowMax - 1) * this.currentGap : 0;
+    let availableWidthForTombstones = containerWidth - totalGapWidth;
+    
+    if (availableWidthForTombstones < 0) availableWidthForTombstones = 0;
+
+    this.currentTombstoneBaseWidth = tombstonesPerRowMax > 0 ? availableWidthForTombstones / tombstonesPerRowMax : containerWidth;
+
+    if (this.currentTombstoneBaseWidth < 0) { 
+        this.currentTombstoneBaseWidth = tombstonesPerRowMax === 1 ? containerWidth : 10; 
+    }
   }
 
   renderTombstones() {
     const container = document.getElementById('tombstones-container');
-    container.innerHTML = ''; // Clear existing tombstones
-    
-    // Calculate how many tombstones to show per row based on viewport width
-    const tombstonesPerRow = this.calculateTombstonesPerRow();
-    
-    // Group tracks into rows
-    const rows = [];
-    for (let i = 0; i < this.tracks.length; i += tombstonesPerRow) {
-      rows.push(this.tracks.slice(i, i + tombstonesPerRow));
+    container.innerHTML = ''; 
+
+    const tombstonesPerRowMax = this.calculateTombstonesPerRow();
+    this.updateTombstoneDimensions(tombstonesPerRowMax); 
+
+    const rowsOfTracks = [];
+    for (let i = 0; i < this.tracks.length; i += tombstonesPerRowMax) {
+      rowsOfTracks.push(this.tracks.slice(i, i + tombstonesPerRowMax));
     }
-    
-    // Create rows of tombstones
-    rows.forEach((row, rowIndex) => {
+
+    rowsOfTracks.forEach((rowTracks, rowIndex) => {
       const rowElement = document.createElement('div');
       rowElement.className = 'tombstone-row';
-      
-      // Create tombstones in this row
-      row.forEach(track => {
+
+      const isStaggeredRow = rowIndex % 2 !== 0 && tombstonesPerRowMax > 1;
+      if (isStaggeredRow) {
+        const offset = (this.currentTombstoneBaseWidth / 2) + (this.currentGap / 2);
+        rowElement.style.paddingLeft = `${offset}px`;
+      }
+
+      rowTracks.forEach(track => {
         const wrapper = document.createElement('div');
         wrapper.className = 'tombstone-wrapper';
-        
+        wrapper.style.width = `${this.currentTombstoneBaseWidth}px`;
+        wrapper.style.flexBasis = `${this.currentTombstoneBaseWidth}px`;
+
         const tombstone = document.createElement('div');
         tombstone.className = 'tombstone';
         tombstone.dataset.trackId = track.id;
-        
+
         tombstone.innerHTML = `
           <div class="tombstone-header">
             <div class="track-number">${track.id}</div>
@@ -59,21 +102,21 @@ class GraveyardAlbum {
             <button class="tombstone-btn btn-download">Download</button>
           </div>
         `;
-        
+
         wrapper.appendChild(tombstone);
         rowElement.appendChild(wrapper);
       });
-      
+
       container.appendChild(rowElement);
     });
-    
-    // Setup event listeners for buttons
+
     this.setupTombstoneInteractions();
   }
 
   calculateTombstonesPerRow() {
-    const width = window.innerWidth;
-    
+    const container = document.getElementById('tombstones-container');
+    const width = container ? container.offsetWidth : window.innerWidth;
+
     if (width < 480) return 1;
     if (width < 768) return 2;
     if (width < 1024) return 3;
@@ -82,21 +125,10 @@ class GraveyardAlbum {
   }
 
   adjustLayout() {
-    const tombstonesPerRow = this.calculateTombstonesPerRow();
-    const container = document.getElementById('tombstones-container');
-    
-    // If the layout needs to change significantly (like from multi-column to single)
-    // we might need to re-render the entire grid
-    const currentRowsHaveMultiple = container.querySelector('.tombstone-row')?.children.length > 1;
-    
-    if ((tombstonesPerRow === 1 && currentRowsHaveMultiple) ||
-        (tombstonesPerRow > 1 && !currentRowsHaveMultiple)) {
-      this.renderTombstones();
-    }
+    this.renderTombstones();
   }
 
   setupTombstoneInteractions() {
-    // Listen button
     document.querySelectorAll('.btn-listen').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const tombstone = e.target.closest('.tombstone');
@@ -105,7 +137,6 @@ class GraveyardAlbum {
       });
     });
     
-    // Lyrics button
     document.querySelectorAll('.btn-lyrics').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const tombstone = e.target.closest('.tombstone');
@@ -114,7 +145,6 @@ class GraveyardAlbum {
       });
     });
     
-    // Share button
     document.querySelectorAll('.btn-share').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const tombstone = e.target.closest('.tombstone');
@@ -123,7 +153,6 @@ class GraveyardAlbum {
       });
     });
     
-    // Download button
     document.querySelectorAll('.btn-download').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const tombstone = e.target.closest('.tombstone');
