@@ -10,7 +10,7 @@
   z-index: 10;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 
-  transform: perspective(900px) scaleX(0.98) skewX(-5deg);
+  transform: perspective(900px) scaleX(0.98);
   transform-origin: center top;
   border-bottom: 4.5px solid var(--ground-darker);
   overflow: visible;
@@ -41,7 +41,7 @@
 }
 
 .tombstone:hover {
-  transform: perspective(900px) scaleX(1) skewX(-5deg) translateY(-8px) scale(1.035);
+  transform: perspective(900px) scaleX(1) translateY(-8px) scale(1.035);
   box-shadow: 0 22px 50px rgba(0,0,0,0.63), 0 3px 2px 1.5px rgba(230,230,233,0.10) inset;
 }
 
@@ -77,7 +77,7 @@
 }
 
 .track-title {
-  font-size: 1.58rem;
+  font-size: 1.4rem;
   color: var(--text-color);
   margin: 0.43rem 0;
   font-weight: bold;
