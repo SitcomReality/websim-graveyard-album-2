@@ -1,6 +1,6 @@
 /* Rain particle container */
 .rain-container {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
   width: 100%;
@@ -78,4 +78,3 @@
     filter: brightness(1.5);
   }
 }
-

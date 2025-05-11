@@ -32,7 +32,7 @@ class ParticleSystem {
     clearInterval(this.rainInterval);
     clearInterval(this.splashInterval);
     
-    // Remove all raindrops
+    // Remove all raindrops and splashes from the rain container
     while (this.rainContainer.firstChild) {
       this.rainContainer.removeChild(this.rainContainer.firstChild);
     }
@@ -80,13 +80,19 @@ class ParticleSystem {
     const randomTombstone = tombstones[Math.floor(Math.random() * tombstones.length)];
     const tombstoneRect = randomTombstone.getBoundingClientRect();
     
+    // Check if tombstone is reasonably visible before creating splash
+    // (e.g. its top is above the bottom of the viewport and its bottom is below the top of the viewport)
+    if (tombstoneRect.top > window.innerHeight || tombstoneRect.bottom < 0) {
+        return; // Don't create splash for off-screen tombstones
+    }
+
     // Create splash at the top edge of the tombstone
     const splash = document.createElement('div');
     splash.className = 'splash';
     
     // Random position along the top edge
     const x = tombstoneRect.left + Math.random() * tombstoneRect.width;
-    const y = tombstoneRect.top;
+    const y = tombstoneRect.top; // This is viewport-relative
     
     splash.style.left = `${x}px`;
     splash.style.top = `${y}px`;
@@ -97,7 +103,7 @@ class ParticleSystem {
     splash.style.setProperty('--dx', `${Math.cos(angle) * distance}px`);
     splash.style.setProperty('--dy', `${Math.sin(angle) * distance}px`);
     
-    document.body.appendChild(splash);
+    this.rainContainer.appendChild(splash); // Append to rainContainer
     
     // Create multiple splash particles
     for (let i = 0; i < 5; i++) {
@@ -112,22 +118,21 @@ class ParticleSystem {
       particle.style.setProperty('--dx', `${Math.cos(particleAngle) * particleDistance}px`);
       particle.style.setProperty('--dy', `${Math.sin(particleAngle) * particleDistance}px`);
       
-      document.body.appendChild(particle);
+      this.rainContainer.appendChild(particle); // Append to rainContainer
       
       // Remove after animation
       setTimeout(() => {
-        if (particle.parentNode === document.body) {
-          document.body.removeChild(particle);
+        if (particle.parentNode === this.rainContainer) { // Check parentNode
+          this.rainContainer.removeChild(particle);
         }
       }, 500);
     }
     
     // Remove main splash after animation
     setTimeout(() => {
-      if (splash.parentNode === document.body) {
-        document.body.removeChild(splash);
+      if (splash.parentNode === this.rainContainer) { // Check parentNode
+        this.rainContainer.removeChild(splash);
       }
     }, 500);
   }
 }
-

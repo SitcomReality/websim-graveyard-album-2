@@ -64,7 +64,8 @@ header h2 {
 main.graveyard {
   flex: 1;
   position: relative;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .sky {
@@ -92,7 +93,7 @@ main.graveyard {
   top: 35vh;
   left: 0;
   right: 0;
-  bottom: 0;
+  padding-bottom: 5rem;
   background: linear-gradient(to bottom, var(--ground-color), var(--ground-darker));
   z-index: 2;
   perspective: 1000px;
@@ -104,4 +105,3 @@ footer {
   background-color: #111;
   border-top: 1px solid #333;
 }
-
